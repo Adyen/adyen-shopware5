@@ -4,7 +4,7 @@
 
     <label>Adyen Shopware Plugin</label>
     <label lang="de">Adyen Shopware Plugin</label>
-    <version>5.2.0</version>
+    <version>5.3.0</version>
     <copyright>Adyen</copyright>
     <author>Adyen</author>
     <link>https://adyen.com</link>
@@ -875,6 +875,16 @@
             * Behebt die Weiterleitung von Gastsitzungen zur Zahlungsauswahl nach erfolgreicher Zahlung im PayPal Express Checkout
             * Behebt die Sichtbarkeit der Zahlungsarten nach erneuter Aktivierung des Plugins
             * Release-Archive werden über GitHub Actions erstellt und veröffentlicht
+        </changes>
+    </changelog>
+    <changelog version="5.3.0">
+        <changes lang="en">
+            * Create orders for pending QR payments only after the final payment result or from the AUTHORISATION webhook
+            * Mark orders paid after cancellation as clarification required
+        </changes>
+        <changes lang="de">
+            * Bestellungen für ausstehende QR-Zahlungen werden erst nach dem endgültigen Zahlungsergebnis oder über den AUTHORISATION-Webhook erstellt
+            * Nach einer Stornierung bezahlte Bestellungen werden als klärungsbedürftig markiert
         </changes>
     </changelog>
 
