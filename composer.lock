@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "45bc28799582f63ef43d394891b79654",
+    "content-hash": "d7f65ff8d00c43f28031e3d54e5bbd21",
     "packages": [
         {
             "name": "adyen/integration-core",
-            "version": "dev-feature-sw5/CR-SET-53",
+            "version": "1.2.11",
             "source": {
                 "type": "git",
                 "url": "git@github.com:Adyen/adyen-php-plugin-core.git",
-                "reference": "b0c1a7b24092227105ef4b0beea913874879c411"
+                "reference": "fedd0919dd94b2893936b7e523900cbf00fb4b15"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Adyen/adyen-php-plugin-core/zipball/b0c1a7b24092227105ef4b0beea913874879c411",
-                "reference": "b0c1a7b24092227105ef4b0beea913874879c411",
+                "url": "https://api.github.com/repos/Adyen/adyen-php-plugin-core/zipball/fedd0919dd94b2893936b7e523900cbf00fb4b15",
+                "reference": "fedd0919dd94b2893936b7e523900cbf00fb4b15",
                 "shasum": ""
             },
             "require": {
@@ -48,7 +48,7 @@
                 "proprietary"
             ],
             "description": "Core Adyen integration library",
-            "time": "2026-11-12T15:08:52+00:00"
+            "time": "2026-11-30T12:57:51+00:00"
         },
         {
             "name": "adyen/php-webhook-module",
@@ -97,9 +97,7 @@
     "packages-dev": [],
     "aliases": [],
     "minimum-stability": "dev",
-    "stability-flags": {
-        "adyen/integration-core": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
@@ -108,6 +106,6 @@
         "ext-zip": "*",
         "ext-simplexml": "*"
     },
-    "platform-dev": [],
-    "plugin-api-version": "2.2.0"
+    "platform-dev": {},
+    "plugin-api-version": "2.9.0"
 }
