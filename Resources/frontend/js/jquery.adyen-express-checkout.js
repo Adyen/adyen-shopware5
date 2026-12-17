@@ -37,7 +37,6 @@
                 "onStateChange": $.proxy(me.submitOrder, me),
                 "onAdditionalDetails": $.proxy(me.onAdditionalDetails, me),
                 "onAuthorized": $.proxy(me.onAuthorized, me),
-                "onPaymentAuthorized": $.proxy(me.onPaymentAuthorized, me),
                 "onPaymentDataChanged": $.proxy(me.onPaymentDataChanged, me),
                 "onApplePayPaymentAuthorized": $.proxy(me.onApplePayPaymentAuthorized, me),
                 "onShippingContactSelected": $.proxy(me.onShippingContactSelected, me),
@@ -69,6 +68,16 @@
 
             if (me.opts.adyenPaymentMethodType === 'applepay' && !me.opts.userLoggedIn) {
                 return;
+            }
+
+            // Google Pay guest: the form is posted from onAuthorized, once the shopper email and address are known.
+            // The component submit, which follows onAuthorized, posts it only if onAuthorized could not.
+            if (me.isGooglePay() && !me.opts.userLoggedIn) {
+                if (isSubmit !== true || me.guestFormSubmitted) {
+                    return;
+                }
+
+                me.guestFormSubmitted = true;
             }
 
             // PayPal starts the transaction only on the button click (submit). The PayPal component also updates its
@@ -123,6 +132,10 @@
             });
         },
 
+        isGooglePay: function () {
+            return this.opts.adyenPaymentMethodType === 'googlepay' || this.opts.adyenPaymentMethodType === 'paywithgoogle';
+        },
+
         onAdditionalDetails: function (additionalData) {
             let me = this;
 
@@ -151,35 +164,51 @@
             });
         },
 
-        onAuthorized: function (paymentData, actions) {
-            console.log('Shopper details', paymentData);
+        /**
+         * Google Pay onAuthorized callback (Adyen Web v6).
+         *
+         * Adyen Web v6 always handles Google's onPaymentAuthorized itself and never calls a merchant
+         * paymentDataCallbacks.onPaymentAuthorized, so the guest shopper details (email, shipping address)
+         * are read here and the express checkout form is posted right after. The component state (Google Pay
+         * token) is already stored at this point, by the onChange Adyen Web triggers just before onAuthorized.
+         *
+         * @param data {authorizedEvent: object, billingAddress: object|undefined, deliveryAddress: object|undefined}
+         *             authorizedEvent is the raw Google Pay PaymentData.
+         * @param actions {resolve: function, reject: function}
+         */
+        onAuthorized: function (data, actions) {
+            let me = this,
+                paymentData = (data && data.authorizedEvent) || {},
+                shippingAddress = paymentData.shippingAddress;
 
-            if (actions && typeof actions.resolve === 'function') {
-                actions.resolve({transactionState: 'SUCCESS'});
-            }
-        },
-
-        onPaymentAuthorized: function (paymentData) {
-            let me = this;
-
-            return new Promise(function (resolve, reject) {
-                let expressCheckoutForm = me.$el.closest(me.opts.confirmFormSelector);
+            if (!me.opts.userLoggedIn && shippingAddress) {
+                let expressCheckoutForm = me.$el.closest(me.opts.confirmFormSelector),
+                    nameParts = (shippingAddress.name || '').trim().split(/\s+/);
 
                 me.opts.shippingAddress = {
-                    firstName: paymentData.shippingAddress.name,
-                    lastName: '',
-                    street: paymentData.shippingAddress.address1,
-                    zipCode: paymentData.shippingAddress.postalCode,
-                    city: paymentData.shippingAddress.locality,
-                    country: paymentData.shippingAddress.countryCode,
-                    phone: paymentData.shippingAddress.phoneNumber
+                    firstName: nameParts.shift() || '',
+                    lastName: nameParts.join(' '),
+                    street: shippingAddress.address1,
+                    zipCode: shippingAddress.postalCode,
+                    city: shippingAddress.locality,
+                    country: shippingAddress.countryCode,
+                    phone: shippingAddress.phoneNumber
                 };
                 expressCheckoutForm.find(me.opts.shippingAddressInputSelector).val(JSON.stringify(me.opts.shippingAddress));
                 expressCheckoutForm.find(me.opts.billingAddressInputSelector).val(JSON.stringify(me.opts.shippingAddress));
-                expressCheckoutForm.find(me.opts.emailInputSelector).val(JSON.stringify(paymentData.email));
+                expressCheckoutForm.find(me.opts.emailInputSelector).val(paymentData.email || '');
 
-                resolve({transactionState: 'SUCCESS'});
-            });
+                let stateData = me.checkoutController.getPaymentMethodStateData();
+                if (stateData && !me.guestFormSubmitted) {
+                    me.guestFormSubmitted = true;
+                    expressCheckoutForm.find(me.opts.stateDataInputSelector).val(stateData);
+                    expressCheckoutForm.submit();
+                }
+            }
+
+            if (actions && typeof actions.resolve === 'function') {
+                actions.resolve();
+            }
         },
 
         onPaymentDataChanged: function (intermediatePaymentData) {
